@@ -34,14 +34,38 @@ public class Playlist {
             System.out.println("Total de musicas: " + musicas.size());
         }
     }
-    /* PARA TESTAR DEPOIS
+
     public void play() {
-        if (musicas.isEmpty()) {
-            System.out.println("Playlist vazia.");
-        } else {
-            System.out.println("\n=== Playing Playlist: " + nome + " ===");
-            for (Musica musica : musicas) {
-                System.out.println("Tocando: " + musica.getTitulo());
+        player.play();
+    }
+
+    public void pause() {
+        player.pause();
+    }
+
+    public void avancar() {
+        player.avancar();
+    }
+
+    public void voltar() {
+        player.voltar();
+    }
+
+
+    public class Player {
+        private ArrayList<Musica> fila;
+        private int indiceAtual;
+
+        public Player(ArrayList<Musica> fila) {
+            this.fila = fila;
+            this.indiceAtual = 0;
+        }
+
+        public void play() {
+            if (!fila.isEmpty()) {
+                fila.get(indiceAtual).play();
+            } else {
+                System.out.println("Playlist vazia.");
             }
         }
     }
