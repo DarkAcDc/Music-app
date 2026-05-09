@@ -1,13 +1,14 @@
 import java.util.ArrayList;
+import java.util.List;
 
 public class BibliotecaMusical {
-    private ArrayList<Musica> musicas = new ArrayList<>();
+    private static ArrayList<Musica> musicas = new ArrayList<>();
 
     public void adicionarMusica(Musica musica) {
         musicas.add(musica);
     }
 
-    public void listarMusicas() {
+    public static void listarMusicas() {
         if (musicas.isEmpty()) {
             System.out.println("Nenhuma música cadastrada.");
         } else {
@@ -62,6 +63,7 @@ public class BibliotecaMusical {
     public void adicionarMusicasTeste() {
         adicionarMusica(new Musica("Bohemian Rhapsody", "Queen", 354, "Rock"));
         adicionarMusica(new Musica("Billie Jean", "Michael Jackson", 293, "Pop"));
+        adicionarMusica(new Musica("In The End", "Linkin Park", 213, "NuMetal"));
     }
 
     public void exibirEstatisticas() {
@@ -106,10 +108,43 @@ public class BibliotecaMusical {
         System.out.println("Genero mais cadastrado: " + generoMaisCadastrado);
     }
 
-    public Musica getMusica(int indice) {
+    public static Musica getMusica(int indice) {
         if (indice >= 0 && indice < musicas.size()) {
             return musicas.get(indice);
         }
         return null;
+    }
+    public Playlist gerarTop10MaisTocadas() {
+        Playlist playlist = new Playlist("Top 10 Mais Tocadas");
+        List<Musica> maisTocadas = musicas.stream()
+                .sorted((m1, m2) -> Integer.compare(m2.getReproducoes(), m1.getReproducoes()))
+                .limit(10)
+                .toList();
+        for (Musica m : maisTocadas) {
+            playlist.adicionarMusica(m);
+        }
+        return playlist;
+    }
+
+    public Playlist gerarRecomendadas(Usuario usuario) {
+        Playlist playlist = new Playlist("Recomendadas para " + usuario.nome);
+        if (!usuario.historico.isEmpty()) {
+            String generoFavorito = usuario.historico.get(usuario.historico.size() - 1).getGenero();
+            for (Musica m : musicas) {
+                if (m.getGenero().equalsIgnoreCase(generoFavorito)) {
+                    playlist.adicionarMusica(m);
+                }
+            }
+        }
+        return playlist;
+    }
+
+    public Playlist gerarAdicionadasRecentemente() {
+        Playlist playlist = new Playlist("Adicionadas Recentemente");
+        int inicio = Math.max(0, musicas.size() - 10);
+        for (int i = inicio; i < musicas.size(); i++) {
+            playlist.adicionarMusica(musicas.get(i));
+        }
+        return playlist;
     }
 }

@@ -1,6 +1,7 @@
 public class UsuarioFree extends Usuario {
-    private int limiteReproducoes = 30;
-    private int contadorReproducoes = 0;
+    private int limiteReproducoes = 30; // Limite diário de reproduções
+    private int contadorReproducoes = 0; // Reproduções realizadas
+    private static int totalAnunciosExibidos = 0; // Número total de anúncios exibidos para todos os usuários Free
 
     public UsuarioFree(String nome) {
         super(nome);
@@ -11,51 +12,23 @@ public class UsuarioFree extends Usuario {
         if (contadorReproducoes < limiteReproducoes) {
             contadorReproducoes++;
             historico.add(musica);
+            super.reproduzirMusica(musica); // Incrementa reproduções globais
             System.out.println("Reproduzindo (qualidade normal): " + musica.getTitulo());
+
+            // Exibe anúncio a cada 5 músicas reproduzidas
             if (contadorReproducoes % 5 == 0) {
+                totalAnunciosExibidos++;
                 System.out.println("🎵 Anúncio: Faça upgrade para Premium!");
             }
         } else {
-            System.out.println("Limite diário de reproduções atingido!");
+            System.out.println("⚠️ Limite diário de reproduções atingido! Faça upgrade para Premium.");
         }
     }
 
-    @Override
-    public void adicionarPlaylist(String nomePlaylist) {
-        if (playlists.size() < 3) {
-            super.adicionarPlaylist(nomePlaylist);
-        } else {
-            System.out.println("Limite de 3 playlists atingido. Faça upgrade para Premium!");
-        }
+    public static int getTotalAnunciosExibidos() {
+        return totalAnunciosExibidos;
     }
 
     public void menuFree(BibliotecaMusical biblioteca) {
-        int opcao;
-        do {
-            System.out.println("\n--- MENU FREE ---");
-            System.out.println("1. Reproduzir música");
-            System.out.println("2. Ver histórico");
-            System.out.println("3. Criar playlist (máx. 3)");
-            System.out.println("4. Fazer upgrade para Premium");
-            System.out.println("0. Sair");
-            opcao = new java.util.Scanner(System.in).nextInt();
-
-            switch (opcao) {
-                case 1 -> {
-                    BibliotecaMusical.listarMusicas();
-                    System.out.print("Digite o índice da música para reproduzir: ");
-                    int indice = new java.util.Scanner(System.in).nextInt() - 1;
-                    Musica musica = BibliotecaMusical.getMusica(indice);
-                    if (musica != null) {
-                        reproduzirMusica(musica);
-                    }
-                }
-                case 2 -> verHistorico();
-                case 3 -> adicionarPlaylist("Nova Playlist Free");
-                case 4 -> System.out.println("Upgrade para Premium disponível!");
-                case 0 -> System.out.println("Saindo do menu Free...");
-                default -> System.out.println("Opção inválida!");
-            }
-        } while (opcao != 0);
     }
 }

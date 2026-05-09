@@ -3,6 +3,7 @@ public class Musica {
     private String artista;
     private int duracao; // em segundos
     private String genero;
+    private boolean tocando;
 
     public Musica(String titulo, String artista, int duracao, String genero) {
         if (titulo == null || titulo.isBlank()) {
@@ -25,7 +26,8 @@ public class Musica {
     }
 
     private boolean generoValido(String genero) {
-        String[] generosValidos = {"Pop", "Rock", "Jazz", "Eletrônica", "Hip-Hop", "Clássica", "Funk", "Indie", "Pagode", "MPB", "NuMetal"};
+        String[] generosValidos = {"Pop", "Rock", "Jazz", "Eletrônica", "Hip-Hop", "Clássica", "Funk", "Indie", "Pagode",
+                "MPB", "NuMetal"};
         for (String g : generosValidos) {
             if (g.equalsIgnoreCase(genero)) {
                 return true;
@@ -46,9 +48,27 @@ public class Musica {
         return String.format("%d:%02d", min, seg);
     }
 
+    public void play() {
+        tocando = true;
+        System.out.println("▶ Tocando: " + titulo + " - " + artista);
+    }
+
+    public void pause() {
+        if (tocando) {
+            tocando = false;
+            System.out.println("⏸ Música pausada: " + titulo);
+        } else {
+            System.out.println("A música já está pausada.");
+        }
+    }
+
     @Override
     public String toString() {
         return String.format("Título: %s | Artista: %s | Duração: %s | Gênero: %s",
                 titulo, artista, formatarDuracao(), genero);
+    }
+
+    public int getReproducoes() {
+        return 1;
     }
 }

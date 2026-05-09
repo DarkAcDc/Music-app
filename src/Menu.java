@@ -81,18 +81,34 @@ public class Menu {
         System.out.println("4. Exibir estatísticas");
         System.out.println("0. Voltar");
 
-        int opcao = lerOpcao();
+        int opcao = lerOpcao(); // Ler a entrada do usuário
         switch (opcao) {
             case 1 -> cadastrarMusica();
-            case 2 -> biblioteca.listarMusicas();
+            case 2 -> {
+                if (biblioteca != null) {
+                    biblioteca.listarMusicas();
+                } else {
+                    System.out.println("⚠️ Nenhuma biblioteca de músicas disponível!");
+                }
+            }
             case 3 -> menuBusca();
-            case 4 -> biblioteca.exibirEstatisticas();
+            case 4 -> {
+                if (biblioteca != null) {
+                    biblioteca.exibirEstatisticas();
+                } else {
+                    System.out.println("⚠️ Nenhuma biblioteca de músicas disponível!");
+                }
+            }
             case 0 -> System.out.println("Voltando ao menu principal...");
-            default -> System.out.println("Opção inválida!");
+            default -> System.out.println("Opção inválida! Insira um número válido.");
         }
     }
 
     private void cadastrarMusica() {
+   if (biblioteca == null) {
+       System.out.println("⚠️ Biblioteca não foi inicializada.");
+       return;
+   }
         System.out.println("\n--- CADASTRAR MÚSICA ---");
 
         String titulo;
@@ -144,12 +160,22 @@ public class Menu {
     }
 
     private void menuPlaylists() {
-        int opcao = lerOpcao();
+   if (usuario == null) {
+       System.out.println("⚠️ Nenhum usuário definido.");
+       return;
+   }
+   
+   if (biblioteca == null) {
+       System.out.println("⚠️ Biblioteca não foi inicializada.");
+       return;
+   }
+        int opcao;
         do {
             System.out.println("\n--- MENU DE PLAYLISTS ---");
             System.out.println("1. Criar playlist");
             System.out.println("2. Listar playlists");
             System.out.println("3. Acessar playlist");
+            System.out.println("4. Playlists automáticas");
             System.out.println("0. Voltar");
             opcao = lerOpcao();
 
@@ -169,11 +195,19 @@ public class Menu {
                         menuDentroDaPlaylist(playlist);
                     }
                 }
+                case 4 -> menuPlaylistsAutomaticas();
                 case 0 -> System.out.println("Voltando ao menu principal...");
                 default -> System.out.println("Opção inválida!");
             }
         } while (opcao != 0);
     }
+
+    private void menuPlaylistsAutomaticas(){
+                    if (usuario.getPlaylistsAutomaticas().isEmpty()) {
+                        System.out.println("⚠️ Nenhuma playlist automática disponível.");
+                    }
+                }
+
     private void menuDentroDaPlaylist(Playlist playlist) {
         int opcao;
         do {
@@ -182,7 +216,11 @@ public class Menu {
             System.out.println("2. Remover música");
             System.out.println("3. Listar músicas");
             System.out.println("4. Mostrar estatísticas da playlist");
-            System.out.println("0. Voltar");
+            System.out.println("5. Play ▶");
+            System.out.println("6. Pause ⏸");
+            System.out.println("7. Avançar ⏭");
+            System.out.println("8. Voltar ⏮");
+            System.out.println("0. Retornar ao menu de playlists");
             System.out.print("Escolha: ");
             opcao = lerOpcao();
 
@@ -191,7 +229,7 @@ public class Menu {
                     biblioteca.listarMusicas();
                     System.out.print("Digite o índice da música para adicionar: ");
                     int indice = lerOpcao() - 1;
-                    Musica musica = biblioteca.getMusica(indice); // preciso criar getMusica na BibliotecaMusical
+                    Musica musica = biblioteca.getMusica(indice);
                     if (musica != null) {
                         playlist.adicionarMusica(musica);
                     }
@@ -207,6 +245,10 @@ public class Menu {
                     System.out.println("Quantidade de músicas: " + playlist.getNumeroMusicas());
                     System.out.println("Duração total: " + playlist.getDuracaoTotal() + " segundos");
                 }
+                case 5 -> playlist.play();
+                case 6 -> playlist.pause();
+                case 7 -> playlist.avancar();
+                case 8 -> playlist.voltar();
                 case 0 -> System.out.println("Voltando ao menu de playlists...");
                 default -> System.out.println("Opção inválida!");
             }
@@ -217,8 +259,10 @@ public class Menu {
         int opcao;
         do {
             System.out.println("\n--- MENU USUÁRIO ---");
-            System.out.println("1. Criar usuário");
-            System.out.println("2. Listar playlists do usuário");
+            System.out.println("1. Criar usuário Free");
+            System.out.println("2. Criar usuário Premium");
+            System.out.println("3. Listar playlists do usuário");
+            System.out.println("4. Abrir menu do usuário atual");
             System.out.println("0. Voltar");
             System.out.print("Escolha: ");
             opcao = lerOpcao();
@@ -227,10 +271,27 @@ public class Menu {
                 case 1 -> {
                     System.out.print("Digite o nome do usuário: ");
                     String nome = scanner.nextLine();
-                    usuario = new Usuario(nome); // recria o usuário
-                    System.out.println("Usuário criado com sucesso!");
+                    usuario = new UsuarioFree(nome);
+                    System.out.println("Usuário Free criado com sucesso!");
                 }
-                case 2 -> usuario.listarPlaylists();
+                case 2 -> {
+                    System.out.print("Digite o nome do usuário: ");
+                    String nome = scanner.nextLine();
+                    System.out.print("Tipo de assinatura (Mensal/Anual): ");
+                    String tipo = scanner.nextLine();
+                    usuario = new UsuarioPremium(nome, tipo);
+                    System.out.println("Usuário Premium criado com sucesso!");
+                }
+                case 3 -> usuario.listarPlaylists();
+                case 4 -> {
+                    if (usuario instanceof UsuarioFree free) {
+                        free.menuFree(biblioteca);
+                    } else if (usuario instanceof UsuarioPremium premium) {
+                        premium.menuPremium(biblioteca);
+                    } else {
+                        System.out.println("Nenhum usuário definido.");
+                    }
+                }
                 case 0 -> System.out.println("Voltando ao menu principal...");
                 default -> System.out.println("Opção inválida!");
             }
